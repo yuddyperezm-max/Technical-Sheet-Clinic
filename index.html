@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Technical Sheet Template – Session 3</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --blue-primary: #004A99;
+    --blue-secondary: #699CBA;
+    --bg-light: #E8F2F9;
+    --white: #FFFFFF;
+    --yellow: #F7D34A;
+    --green: #239848;
+    --text-dark: #1a1a2e;
+    --text-mid: #3d3d5c;
+    --text-light: #6b7280;
+    --border: #c8dcea;
+    --radius: 6px;
+    --shadow: 0 1px 4px rgba(0,74,153,0.08);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #f0f5fa;
+    color: var(--text-dark);
+    line-height: 1.6;
+    font-size: 15px;
+  }
+
+  /* HEADER */
+  #site-header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    background: var(--blue-primary);
+    color: var(--white);
+    z-index: 100;
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 2px 12px rgba(0,74,153,0.25);
+  }
+
+  #site-header .header-text h1 {
+    font-family: 'Source Serif 4', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+  }
+
+  #site-header .header-text p {
+    font-size: 0.78rem;
+    opacity: 0.8;
+    font-weight: 300;
+    margin-top: 2px;
+  }
+
+  /* PDF DOWNLOAD BUTTON (bottom) */
+  .pdf-download-wrapper {
+    text-align: center;
+    margin: 8px 0 32px;
+  }
+
+  #pdf-btn {
+    background: var(--blue-primary);
+    color: var(--white);
+    border: none;
+    padding: 14px 36px;
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+    box-shadow: 0 3px 12px rgba(0,74,153,0.25);
+  }
+
+  #pdf-btn:hover { background: #003d80; transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,74,153,0.3); }
+  #pdf-btn:active { transform: translateY(0); }
+
+  .pdf-hint {
+    font-size: 0.75rem;
+    color: var(--text-light);
+    margin-top: 8px;
+  }
+
+  /* ── PRINT / PDF STYLES ── */
+  @media print {
+    @page { margin: 18mm 16mm; size: A4; }
+
+    body { background: #fff; font-size: 11pt; color: #000; }
+
+    #site-header { position: static; background: none; color: #000; box-shadow: none;
+      padding: 0 0 6pt; border-bottom: 2pt solid #004A99; margin-bottom: 12pt; }
+    #site-header .header-text h1 { color: #004A99; font-size: 13pt; }
+    #site-header .header-text p { color: #444; font-size: 9pt; }
+
+    main { padding: 0; max-width: 100%; }
+
+    .identity-card { box-shadow: none; border: 1px solid #c8dcea; page-break-inside: avoid; }
+    .identity-card input { background: #fff; border: none; border-bottom: 1px solid #999; border-radius: 0; padding: 2pt 0; font-size: 11pt; }
+
+    .section-card { box-shadow: none; border: 1px solid #c8dcea; page-break-inside: avoid; margin-bottom: 10pt; }
+    .section-header { background: #E8F2F9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 8pt 14pt; }
+    .section-label { background: #004A99 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .section-title { color: #004A99; font-size: 11pt; }
+    .section-body { padding: 10pt 14pt; gap: 8pt; }
+
+    textarea, input[type="text"] {
+      border: none;
+      border-bottom: 1px solid #bbb;
+      border-radius: 0;
+      background: transparent;
+      font-size: 10pt;
+      padding: 2pt 0;
+      min-height: unset !important;
+      resize: none;
+      overflow: visible;
+      height: auto;
+    }
+
+    .breakdown-group { background: #f5f8fb !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .ai-note { background: #f5f8fb !important; border-left: 3px solid #F7D34A; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-size: 9pt; }
+
+    .quality-check { page-break-inside: avoid; }
+    .quality-toggle { background: #004A99 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .quality-body { display: flex !important; }
+    .quality-warning { display: none !important; }
+
+    .deliverable-box { border: 2px solid #239848 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; page-break-inside: avoid; }
+    .deliverable-box h3 { color: #239848; font-size: 10pt; }
+
+    .pdf-download-wrapper, footer { display: none; }
+
+    .print-timestamp { display: block !important; font-size: 8pt; color: #666; text-align: right; margin-bottom: 6pt; }
+  }
+
+  /* MAIN */
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 100px 24px 60px;
+  }
+
+  /* IDENTITY CARD */
+  .identity-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    margin-bottom: 28px;
+    box-shadow: var(--shadow);
+    display: flex;
+    gap: 20px;
+    align-items: flex-end;
+  }
+
+  .identity-card .field-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .identity-card label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--blue-secondary);
+  }
+
+  .identity-card input {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    color: var(--text-dark);
+    background: var(--bg-light);
+    transition: border-color 0.2s, background 0.2s;
+    width: 100%;
+  }
+
+  .identity-card input:focus {
+    outline: none;
+    border-color: var(--blue-primary);
+    background: var(--white);
+  }
+
+  /* SECTION CARD */
+  .section-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 20px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+
+  .section-header {
+    background: var(--bg-light);
+    padding: 14px 24px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--blue-secondary);
+    background: var(--blue-primary);
+    color: var(--white);
+    padding: 2px 8px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-family: 'Source Serif 4', serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--blue-primary);
+  }
+
+  .section-body {
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .field-prompt {
+    font-size: 0.8rem;
+    color: var(--text-light);
+    font-style: italic;
+    margin-bottom: -4px;
+  }
+
+  label.field-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--blue-primary);
+    display: block;
+    margin-bottom: 5px;
+  }
+
+  textarea, input[type="text"] {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem;
+    color: var(--text-dark);
+    background: #fafcfe;
+    transition: border-color 0.2s, background 0.2s;
+    resize: vertical;
+  }
+
+  textarea:focus, input[type="text"]:focus {
+    outline: none;
+    border-color: var(--blue-primary);
+    background: var(--white);
+  }
+
+  textarea { min-height: 90px; }
+  textarea.tall { min-height: 120px; }
+  textarea.short { min-height: 70px; }
+
+  .mini-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .mini-field label { margin-bottom: 0; }
+
+  .sub-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-mid);
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* BREAKDOWN GROUP */
+  .breakdown-group {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    background: var(--bg-light);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .breakdown-group .group-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--blue-secondary);
+    margin-bottom: 4px;
+  }
+
+  /* AI NOTE */
+  .ai-note {
+    font-size: 0.78rem;
+    color: var(--blue-primary);
+    background: var(--bg-light);
+    border-left: 3px solid var(--yellow);
+    padding: 8px 12px;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    font-weight: 500;
+  }
+
+  /* QUALITY CHECK */
+  .quality-check {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 20px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+
+  .quality-toggle {
+    width: 100%;
+    background: var(--blue-primary);
+    color: var(--white);
+    border: none;
+    padding: 16px 24px;
+    font-family: 'Source Serif 4', serif;
+    font-size: 1rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background 0.2s;
+  }
+
+  .quality-toggle:hover { background: #003d80; }
+
+  .quality-toggle .arrow {
+    font-size: 0.8rem;
+    transition: transform 0.25s;
+  }
+
+  .quality-toggle.open .arrow { transform: rotate(180deg); }
+
+  .quality-body {
+    padding: 20px 24px;
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .quality-body.visible { display: flex; }
+
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: var(--radius);
+    transition: background 0.15s;
+    cursor: pointer;
+  }
+
+  .check-item:hover { background: var(--bg-light); }
+
+  .check-item input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    cursor: pointer;
+    accent-color: var(--blue-primary);
+    flex-shrink: 0;
+  }
+
+  .check-item span {
+    font-size: 0.9rem;
+    color: var(--text-dark);
+    line-height: 1.4;
+  }
+
+  .quality-warning {
+    display: none;
+    background: #fff3cd;
+    border: 1px solid #f0c040;
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    color: #856404;
+    font-weight: 500;
+  }
+
+  /* DELIVERABLES BOX */
+  .deliverable-box {
+    border: 2px solid var(--green);
+    border-radius: var(--radius);
+    background: var(--white);
+    padding: 24px 28px;
+    margin-bottom: 40px;
+    box-shadow: 0 1px 6px rgba(35,152,72,0.12);
+  }
+
+  .deliverable-box h3 {
+    font-family: 'Source Serif 4', serif;
+    font-size: 1rem;
+    color: var(--green);
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+
+  .deliverable-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+    font-size: 0.9rem;
+    color: var(--text-dark);
+    cursor: pointer;
+  }
+
+  .deliverable-check input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    accent-color: var(--green);
+    flex-shrink: 0;
+  }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--text-light);
+    padding: 20px;
+    border-top: 1px solid var(--border);
+    margin-top: 20px;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    #site-header { padding: 12px 16px; flex-direction: column; align-items: flex-start; gap: 10px; }
+    main { padding: 130px 14px 50px; }
+    .identity-card { flex-direction: column; }
+    .section-body { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header id="site-header">
+  <div class="header-text">
+    <h1>TECHNICAL SHEET TEMPLATE – Session 3</h1>
+    <p>Document your prototype with clarity and academic alignment.</p>
+  </div>
+</header>
+
+<main>
+
+  <span class="print-timestamp" id="print-ts" style="display:none;"></span>
+
+  <!-- IDENTITY -->
+  <div class="identity-card">
+    <div class="field-group">
+      <label for="firstname">First Name</label>
+      <input type="text" id="firstname" placeholder="Your first name" autocomplete="given-name">
+    </div>
+    <div class="field-group">
+      <label for="lastname">Last Name</label>
+      <input type="text" id="lastname" placeholder="Your last name" autocomplete="family-name">
+    </div>
+  </div>
+
+  <!-- A -->
+  <div class="section-card">
+    <div class="section-header">
+      <span class="section-label">A</span>
+      <span class="section-title">Context &amp; Learners</span>
+    </div>
+    <div class="section-body">
+      <p class="field-prompt">Age/grade; level; needs; constraints; why this matters.</p>
+      <textarea id="a_context" class="tall" placeholder="Describe your learners and context…"></textarea>
+    </div>
+  </div>
+
+  <!-- B -->
+  <div class="section-card">
+    <div class="section-header">
+      <span class="section-label">B</span>
+      <span class="section-title">Main Communicative Task</span>
+    </div>
+    <div class="section-body">
+      <p class="field-prompt">One sentence, outcome-based. What must learners produce?</p>
+      <input type="text" id="b_task" placeholder="Learners will…">
+    </div>
+  </div>
+
+  <!-- C -->
+  <div class="section-card">
+    <div class="section-header">
+      <span class="section-label">C</span>
+      <span class="section-title">Learning Objectives</span>
+    </div>
+    <div class="section-body">
+      <div class="mini-field">
+        <label class="field-label" for="c_lang">Language Objective</label>
+        <input type="text" id="c_lang" placeholder="e.g. Learners can use past tense to narrate events…">
+      </div>
+      <div class="mini-field">
+        <label class="field-label" for="c_skill">Skill / Content Objective (if applicable)</label>
+        <input type="text" id="c_skill" placeholder="e.g. Learners can identify causes of…">
+      </div>
+    </div>
+  </div>
+
+  <!-- D -->
+  <div class="section-card">
+    <div class="section-header">
+      <span class="section-label">D</span>
+      <span class="section-title">Materials Overview</span>
+    </div>
+    <div class="section-body">
+      <p class="field-prompt">Format + time + components.</p>
+      <textarea id="d_materials" placeholder="e.g. Digital worksheet (Google Slides); 45 min; 3 stages…"></textarea>
+    </div>
+  </div>
+
+  <!-- E -->
+  <div class="section-card">
+    <div class="section-header">
+      <span class="section-label">E</span>
+      <span class="section-title">Task Sequence</span>
+    </div>
+    <div class="section-body">
+      <p class="field-prompt">Warm-up → Input → Practice → Main Task → Feedback</p>
+      <textarea id="e_sequence" class="tall" placeholder="• Warm-up (5 min): …&#10;• Input (10 min): …&#10;• Practice (10 min): …&#10;• Main Task (15 min): …&#10;• Feedback (5 min): …"></textarea>
+    </div>
+  </div>
+
+  <!-- F -->
+  <div class="section-card">
+    <div class="section-header">
+      <span class="section-label">F</span>
+      <span class="section-title">Interaction Design</span>
+    </div>
+    <div class="section-body">
+      <p class="field-prompt">Stages (I / P / G) + purpose.</p>
+      <textarea id="f_interaction" placeholder="Individual: …&#10;Pairs: …&#10;Group: …"></textarea>
+    </div>
+  </div>
+
+  <!-- G -->
+  <div class="section-card">
+    <div class="section-header">
+      <span class="section-label">G</span>
+      <span class="section-title">Cognitive Load Strategy</span>
+    </div>
+    <div class="section-body">
+      <div class="mini-field">
+        <label class="field-label" for="g_extraneous">Extraneous load reduced by:</label>
+        <input type="text" id="g_extraneous" placeholder="e.g. Removing irrelevant visuals; clear layout…">
+      </div>
+      <div class="mini-field">
+        <label class="field-label" for="g_intrinsic">Intrinsic load managed by:</label>
+        <input type="text" id="g_intrinsic" placeholder="e.g. Sequencing from simple to complex…">
+      </div>
+      <div class="mini-field">
+        <label class="field-label" for="g_signaling">Signaling / chunking decisions:</label>
+        <input type="text" id="g_signaling" placeholder="e.g. Color-coded sections; numbered steps…">
+      </div>
+    </div>
+  </div>
+
+  <!-- H -->
+  <div class="section-card">
+    <div class="section-header">
+      <span class="section-label">H</span>
+      <span class="section-title">Multimodality Rationale</span>
+    </div>
+    <div class="section-body">
+      <p class="field-prompt">Mode used + function + why it is not decorative.</p>
+      <textarea id="h_multi" placeholder="e.g. Audio: provides authentic model; not decorative — replaces teacher script…"></textarea>
+    </div>
+  </div>
+
+  <!-- I -->
+  <div class="section-card">
+    <div class="section-header">
+      <span class="section-label">I</span>
+      <span class="section-title">Scaffolds &amp; Differentiation</span>
+    </div>
+    <div class="section-body">
+      <p class="field-prompt">Supports + accessibility notes.</p>
+      <textarea id="i_scaffolds" placeholder="e.g. Sentence stems for L2 learners; enlarged font option; paired reading…"></textarea>
+    </div>
+  </div>
+
+  <!-- J -->
+  <div class="section-card">
+    <div class="section-header">
+      <span class="section-label">J</span>
+      <span class="section-title">Assessment &amp; Evidence</span>
+    </div>
+    <div class="section-body">
+      <p class="field-prompt">What learners produce + quick criteria/check.</p>
+      <textarea id="j_assessment" placeholder="e.g. Written paragraph assessed against 3-point rubric: accuracy, cohesion, task completion…"></textarea>
+    </div>
+  </div>
+
+  <!-- K -->
+  <div class="section-card">
+    <div class="section-header">
+      <span class="section-label">K</span>
+      <span class="section-title">Evidence-Based Adjustments (User Test)</span>
+    </div>
+    <div class="section-body">
+      <div class="breakdown-group">
+        <div class="group-title">Breakdown Moment 1</div>
+        <div class="mini-field">
+          <label class="sub-label" for="k_b1">Breakdown moment 1:</label>
+          <input type="text" id="k_b1" placeholder="Describe what didn't work…">
+        </div>
+        <div class="mini-field">
+          <label class="sub-label" for="k_c1">Change implemented:</label>
+          <input type="text" id="k_c1" placeholder="What did you change?">
+        </div>
+        <div class="mini-field">
+          <label class="sub-label" for="k_i1">Impact expected:</label>
+          <input type="text" id="k_i1" placeholder="Expected improvement…">
+        </div>
+      </div>
+      <div class="breakdown-group">
+        <div class="group-title">Breakdown Moment 2</div>
+        <div class="mini-field">
+          <label class="sub-label" for="k_b2">Breakdown moment 2:</label>
+          <input type="text" id="k_b2" placeholder="Describe what didn't work…">
+        </div>
+        <div class="mini-field">
+          <label class="sub-label" for="k_c2">Change implemented:</label>
+          <input type="text" id="k_c2" placeholder="What did you change?">
+        </div>
+        <div class="mini-field">
+          <label class="sub-label" for="k_i2">Impact expected:</label>
+          <input type="text" id="k_i2" placeholder="Expected improvement…">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- L -->
+  <div class="section-card">
+    <div class="section-header">
+      <span class="section-label">L</span>
+      <span class="section-title">AI Use &amp; Transparency</span>
+    </div>
+    <div class="section-body">
+      <div class="mini-field">
+        <label class="field-label" for="l_ai">AI helped with:</label>
+        <input type="text" id="l_ai" placeholder="e.g. Drafting initial instructions; generating image ideas…">
+      </div>
+      <div class="mini-field">
+        <label class="field-label" for="l_decisions">My decisions / edits:</label>
+        <input type="text" id="l_decisions" placeholder="e.g. Rewrote task prompts; adjusted scaffolds for local context…">
+      </div>
+      <div class="ai-note">AI supports; teacher decides. Editing is mandatory.</div>
+    </div>
+  </div>
+
+  <!-- M -->
+  <div class="section-card">
+    <div class="section-header">
+      <span class="section-label">M</span>
+      <span class="section-title">References / Attribution</span>
+    </div>
+    <div class="section-body">
+      <p class="field-prompt">Texts / images / tools used (if applicable).</p>
+      <textarea id="m_refs" class="short" placeholder="e.g. Nation, I.S.P. (2009). Teaching ESL/EFL Reading and Writing…"></textarea>
+    </div>
+  </div>
+
+  <!-- QUALITY CHECK -->
+  <div class="quality-check">
+    <button class="quality-toggle" onclick="toggleQuality(this)" aria-expanded="false">
+      Submission Quality Check
+      <span class="arrow">▼</span>
+    </button>
+    <div class="quality-body" id="quality-body">
+      <label class="check-item">
+        <input type="checkbox" class="qcheck" onchange="updateQualityWarning()">
+        <span>Task is measurable and outcome-based</span>
+      </label>
+      <label class="check-item">
+        <input type="checkbox" class="qcheck" onchange="updateQualityWarning()">
+        <span>Interaction is explicit (I/P/G visible)</span>
+      </label>
+      <label class="check-item">
+        <input type="checkbox" class="qcheck" onchange="updateQualityWarning()">
+        <span>Cognitive load strategy is stated</span>
+      </label>
+      <label class="check-item">
+        <input type="checkbox" class="qcheck" onchange="updateQualityWarning()">
+        <span>Multimodality has clear function</span>
+      </label>
+      <label class="check-item">
+        <input type="checkbox" class="qcheck" onchange="updateQualityWarning()">
+        <span>User-test evidence led to changes</span>
+      </label>
+      <label class="check-item">
+        <input type="checkbox" class="qcheck" onchange="updateQualityWarning()">
+        <span>AI transparency is included</span>
+      </label>
+      <div class="quality-warning" id="quality-warning">
+        ⚠ Your sheet may not yet be submission-ready.
+      </div>
+    </div>
+  </div>
+
+  <!-- DELIVERABLES -->
+  <div class="deliverable-box">
+    <h3>📌 Submit this in Brightspace (Session 3 → Assignment: Prototype + Technical Sheet)</h3>
+    <label class="deliverable-check">
+      <input type="checkbox"> Completed Technical Sheet
+    </label>
+    <label class="deliverable-check">
+      <input type="checkbox"> Updated prototype
+    </label>
+    <label class="deliverable-check">
+      <input type="checkbox"> Evidence-based changes documented
+    </label>
+    <label class="deliverable-check">
+      <input type="checkbox"> AI transparency included
+    </label>
+  </div>
+
+  <!-- PDF DOWNLOAD -->
+  <div class="pdf-download-wrapper">
+    <button id="pdf-btn" onclick="downloadPDF()">⬇ Descargar como PDF</button>
+    <p class="pdf-hint">Se abrirá el diálogo de impresión — selecciona "Guardar como PDF".</p>
+  </div>
+
+</main>
+
+<footer>
+  Materials Design – EDU46005 &nbsp;|&nbsp; Technical Sheet Template – Session 3
+</footer>
+
+<script>
+  function toggleQuality(btn) {
+    const body = document.getElementById('quality-body');
+    const isOpen = body.classList.toggle('visible');
+    btn.classList.toggle('open', isOpen);
+    btn.setAttribute('aria-expanded', isOpen);
+    updateQualityWarning();
+  }
+
+  function updateQualityWarning() {
+    const checks = document.querySelectorAll('.qcheck');
+    const checked = Array.from(checks).filter(c => c.checked).length;
+    const warning = document.getElementById('quality-warning');
+    warning.style.display = checked < 4 ? 'block' : 'none';
+  }
+
+  function val(id) {
+    const el = document.getElementById(id);
+    return el ? el.value.trim() : '';
+  }
+
+  function downloadPDF() {
+    const first = document.getElementById('firstname').value.trim();
+    const last = document.getElementById('lastname').value.trim();
+    const now = new Date();
+    const timestamp = now.toLocaleString('es-CO', {
+      day: '2-digit', month: 'long', year: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    });
+
+    const ts = document.getElementById('print-ts');
+    const name = (last && first) ? `${last.toUpperCase()}, ${first}` : '(nombre no ingresado)';
+    ts.textContent = `Exportado: ${timestamp} · Estudiante: ${name}`;
+    ts.style.display = 'block';
+
+    // Set title for PDF filename suggestion
+    const prevTitle = document.title;
+    const filename = (last && first)
+      ? `TechnicalSheet_${last.toUpperCase()}_${first}`
+      : 'TechnicalSheet_Submission';
+    document.title = filename;
+
+    window.print();
+
+    // Restore after print dialog closes
+    document.title = prevTitle;
+    ts.style.display = 'none';
+  }
+
+  // Init warning state hidden
+  document.getElementById('quality-warning').style.display = 'none';
+</script>
+
+</body>
+</html>
